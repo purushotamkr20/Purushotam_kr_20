@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Choice · Pay via WhatsApp</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0b1c2b 0%, #1a2f3f 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            animation: bgPulse 8s infinite alternate ease-in-out;
+        }
+
+        @keyframes bgPulse {
+            0% { background: #0b1c2b; }
+            100% { background: #1d3345; }
+        }
+
+        /* mobile frame */
+        .phone-frame {
+            max-width: 380px;
+            width: 100%;
+            background: #1e2e3d;
+            border-radius: 44px;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.7), 0 0 0 6px #3b556b;
+            overflow: hidden;
+            padding: 20px 16px 28px;
+            border: 2px solid #4f6f8a;
+            position: relative;
+            transition: box-shadow 0.3s;
+        }
+
+        .phone-frame:hover {
+            box-shadow: 0 35px 60px rgba(0, 0, 0, 0.8), 0 0 0 8px #4d7a9b;
+        }
+
+        .notch {
+            width: 140px;
+            height: 28px;
+            background: #0e1b25;
+            border-radius: 30px;
+            margin: -10px auto 20px;
+            box-shadow: inset 0 2px 8px #00000080;
+        }
+
+        .screen {
+            background: #14232f;
+            border-radius: 36px;
+            padding: 24px 14px;
+            min-height: 600px;
+            box-shadow: inset 0 0 20px #00000090;
+            border: 1px solid #3f6079;
+            transition: all 0.3s;
+        }
+
+        /* brand / header */
+        .brand {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            0% { opacity: 0; transform: translateY(-30px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        .brand h1 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            background: linear-gradient(135deg, #d4e6ff, #8fbee6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 8px black;
+        }
+
+        .brand p {
+            color: #aac4db;
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        /* base button style with animations */
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 18px 0;
+            border: none;
+            border-radius: 60px;
+            font-size: 1.8rem;
+            font-weight: 600;
+            margin: 22px 0;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+            background: #2c4053;
+            color: white;
+            box-shadow: 0 8px 0 #0f1e2a, 0 12px 20px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            transform: scale(1);
+            animation: popIn 0.5s ease-out;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.85); }
+            80% { transform: scale(1.02); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .btn:hover {
+            transform: scale(1.02);
+            background: #335569;
+            box-shadow: 0 6px 0 #0f1e2a, 0 15px 25px black;
+        }
+
+        .btn:active {
+            transform: translateY(6px) scale(0.98);
+            box-shadow: 0 2px 0 #0f1e2a, 0 8px 15px black;
+        }
+
+        .btn-login {
+            background: #2c5f7a;
+            background: linear-gradient(145deg, #327494, #1d4b64);
+        }
+
+        .btn-login:hover {
+            background: #3b84a8;
+        }
+
+        .btn-register {
+            background: #6d4c6b;
+            background: linear-gradient(145deg, #8a6190, #5d3d60);
+        }
+
+        .btn-register:hover {
+            background: #9f74a5;
+        }
+
+        /* register panel (always visible after click, but starts hidden) */
+        .register-panel {
+            background: #1d2e3ce0;
+            backdrop-filter: blur(6px);
+            border-radius: 54px 54px 38px 38px;
+            padding: 28px 12px 25px;
+            margin-top: 10px;
+            border: 1px solid #6082a2;
+            box-shadow: inset 0 0 20px #00000060, 0 12px 28px black;
+            transform-origin: top;
+            animation: slidePanel 0.5s cubic-bezier(0.2, 0.9, 0.2, 1.1);
+        }
+
+        @keyframes slidePanel {
+            0% { opacity: 0; transform: scaleY(0.7) translateY(-100px); }
+            100% { opacity: 1; transform: scaleY(1) translateY(0); }
+        }
+
+        .register-panel h2 {
+            color: #ffffff;
+            font-size: 2rem;
+            font-weight: 350;
+            text-align: center;
+            margin-bottom: 28px;
+            border-bottom: 1px dashed #80a5c2;
+            padding-bottom: 12px;
+            letter-spacing: 2px;
+            text-shadow: 0 2px 5px black;
+        }
+
+        .amount-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .amount-btn {
+            background: #2d4a63;
+            border: none;
+            border-radius: 80px;
+            padding: 22px 0;
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #fff;
+            box-shadow: 0 8px 0 #15303f, 0 15px 25px black;
+            cursor: pointer;
+            transition: all 0.15s;
+            text-align: center;
+            letter-spacing: 2px;
+            animation: glowPulse 3s infinite alternate;
+            transform: scale(1);
+        }
+
+        @keyframes glowPulse {
+            0% { box-shadow: 0 8px 0 #15303f, 0 15px 25px black, 0 0 5px #7aa9d0; }
+            100% { box-shadow: 0 8px 0 #15303f, 0 18px 30px black, 0 0 18px #a7d0f0; }
+        }
+
+        .amount-btn:hover {
+            background: #386f91;
+            transform: scale(1.03) translateY(-3px);
+            box-shadow: 0 10px 0 #15303f, 0 20px 30px black;
+        }
+
+        .amount-btn:active {
+            transform: translateY(7px) scale(0.98);
+            box-shadow: 0 3px 0 #15303f, 0 10px 20px black;
+            transition: 0.05s;
+        }
+
+        /* Rupee symbol style */
+        .rupee-sign {
+            font-size: 2.2rem;
+            margin-right: 8px;
+            filter: drop-shadow(0 2px 2px gold);
+        }
+
+        .note {
+            color: #c6d9ec;
+            text-align: center;
+            margin-top: 32px;
+            font-size: 1rem;
+            background: #13232faa;
+            padding: 12px;
+            border-radius: 50px;
+            backdrop-filter: blur(2px);
+            border: 1px solid #6c8daa;
+            animation: fadeNote 2s infinite alternate;
+        }
+
+        @keyframes fadeNote {
+            0% { opacity: 0.8; }
+            100% { opacity: 1; background: #1b3343aa; }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* extra animation for login/register container */
+        .options-container {
+            animation: fadeIn 0.8s;
+        }
+
+        @keyframes fadeIn {
+            0% { opacity: 0; }
+            100% { opacity: 1; }
+        }
+
+        .footer-note {
+            text-align: center;
+            color: #4d6f88;
+            margin-top: 18px;
+            font-size: 0.7rem;
+            transition: color 0.2s;
+        }
+
+        .footer-note:hover {
+            color: #7fa5c2;
+        }
+    </style>
+</head>
+<body>
+    <div class="phone-frame">
+        <div class="notch"></div>
+        <div class="screen" id="mainScreen">
+            <!-- dynamic content through js -->
+        </div>
+        <div class="footer-note">⚡ instant pay · always active ⚡</div>
+    </div>
+
+    <script>
+        (function() {
+            const screenDiv = document.getElementById('mainScreen');
+            const WHATSAPP_NUMBER = '9296768190';
+
+            // ---------- Render main UI ----------
+            function renderMainUI() {
+                screenDiv.innerHTML = `
+                    <div class="brand">
+                        <h1>CONNECT</h1>
+                        <p>choose option</p>
+                    </div>
+
+                    <div class="options-container">
+                        <!-- LOGIN button - now opens amount panel too -->
+                        <button class="btn btn-login" id="showLoginPanelBtn">LOGIN</button>
+
+                        <!-- REGISTER button - opens amount panel -->
+                        <button class="btn btn-register" id="showRegisterPanelBtn">REGISTER</button>
+                    </div>
+
+                    <!-- payment panel (amount options) initially hidden -->
+                    <div id="paymentPanel" class="register-panel hidden">
+                        <h2>SELECT AMOUNT</h2>
+                        <div class="amount-grid">
+                            <button class="amount-btn" data-amount="100"><span class="rupee-sign">₹</span> 100</button>
+                            <button class="amount-btn" data-amount="200"><span class="rupee-sign">₹</span> 200</button>
+                            <button class="amount-btn" data-amount="500"><span class="rupee-sign">₹</span> 500</button>
+                        </div>
+                        <div class="note">
+                            👆 tap any amount → WhatsApp <br> number ${WHATSAPP_NUMBER}
+                        </div>
+                    </div>
+                `;
+
+                // grab elements
+                const loginBtn = document.getElementById('showLoginPanelBtn');
+                const registerBtn = document.getElementById('showRegisterPanelBtn');
+                const panel = document.getElementById('paymentPanel');
+
+                // Function to show panel with animation
+                function showPanel() {
+                    if (panel.classList.contains('hidden')) {
+                        panel.classList.remove('hidden');
+                    } else {
+                        // if already visible, just add a little bounce animation
+                        panel.style.animation = 'none';
+                        panel.offsetHeight; // reflow
+                        panel.style.animation = 'slidePanel 0.4s';
+                    }
+                    attachAmountEvents();
+                }
+
+                // Login button - shows panel
+                if (loginBtn) {
+                    loginBtn.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        // button press animation
+                        loginBtn.style.transform = 'scale(0.95)';
+                        setTimeout(() => {
+                            loginBtn.style.transform = '';
+                        }, 150);
+                        
+                        // Show payment panel
+                        showPanel();
+                    });
+                }
+
+                // Register button - shows panel (same as login)
+                if (registerBtn) {
+                    registerBtn.addEventListener('click', function(e) {
+                        e.preventDefault();
+                        // button press animation
+                        registerBtn.style.transform = 'scale(0.95)';
+                        setTimeout(() => {
+                            registerBtn.style.transform = '';
+                        }, 150);
+                        
+                        // Show payment panel
+                        showPanel();
+                    });
+                }
+
+                // attach amount button events
+                function attachAmountEvents() {
+                    const amountButtons = document.querySelectorAll('.amount-btn');
+                    amountButtons.forEach(btn => {
+                        // remove old listeners by cloning
+                        btn.replaceWith(btn.cloneNode(true));
+                    });
+                    
+                    // re-query after clone
+                    const freshAmountButtons = document.querySelectorAll('.amount-btn');
+                    freshAmountButtons.forEach(btn => {
+                        btn.addEventListener('click', function amountHandler(e) {
+                            e.stopPropagation();
+                            const amount = this.dataset.amount;
+                            
+                            // cool animation on click
+                            this.style.transform = 'scale(0.9)';
+                            this.style.boxShadow = '0 2px 0 #15303f';
+                            setTimeout(() => {
+                                this.style.transform = '';
+                                this.style.boxShadow = '';
+                            }, 120);
+
+                            // generate whatsapp link
+                            let whatsappUrl;
+                            const isMobile = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+                            const text = encodeURIComponent(`I have selected amount ₹${amount}`);
+                            
+                            if (isMobile) {
+                                whatsappUrl = `whatsapp://send?phone=91${WHATSAPP_NUMBER}&text=${text}`;
+                            } else {
+                                whatsappUrl = `https://web.whatsapp.com/send?phone=91${WHATSAPP_NUMBER}&text=${text}`;
+                            }
+
+                            // open WhatsApp
+                            window.open(whatsappUrl, '_blank');
+
+                            // visual feedback on note
+                            const noteDiv = document.querySelector('.note');
+                            if (noteDiv) {
+                                noteDiv.style.backgroundColor = '#1e4f6e';
+                                setTimeout(() => {
+                                    if (noteDiv) noteDiv.style.backgroundColor = '';
+                                }, 200);
+                            }
+                        });
+                    });
+                }
+
+                // if panel is already visible (should be hidden initially, but just in case)
+                if (panel && !panel.classList.contains('hidden')) {
+                    attachAmountEvents();
+                }
+            }
+
+            // Initial render
+            renderMainUI();
+        })();
+    </script>
+</body>
+</html>
